@@ -8,7 +8,7 @@ def _auth_headers():
     api_key = os.getenv("NUCLIA_API_KEY", "").strip()
     return {
         "Content-Type": "application/json",
-        "X-NUCLIA-SERVICEACCOUNT": f"Bearer {api_key}",
+        "Authorization": f"Bearer {api_key}",
         "x-ndb-client": "api",
     }
 

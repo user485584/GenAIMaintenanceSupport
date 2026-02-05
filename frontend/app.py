@@ -53,19 +53,20 @@ if prompt:
                 f"{BACKEND_URL}/api/ask", json=payload, stream=True, timeout=120
             ) as r:
                 r.raise_for_status()
+
+                got_stream = False
                 for line in r.iter_lines():
                     if not line:
                         continue
+                    got_stream = True
                     try:
                         obj = json.loads(line.decode("utf-8"))
                     except json.JSONDecodeError:
                         continue
 
-                    # Handle common streaming shapes
                     item = obj.get("item", obj)
                     item_type = item.get("type") or item.get("item_type")
 
-                    # Best-effort extraction of answer text
                     if item_type == "answer":
                         chunk = (
                             item.get("text")
@@ -76,13 +77,13 @@ if prompt:
                         if chunk:
                             answer_text += chunk
                             placeholder.markdown(answer_text)
-                    elif "answer" in item and isinstance(item.get("answer"), str):
-                        answer_text += item["answer"]
-                        placeholder.markdown(answer_text)
 
-            if not answer_text.strip():
-                answer_text = "No answer text received. Check stream parsing or Nuclia response format."
-                placeholder.markdown(answer_text)
+                if not got_stream:
+                    # Fallback: full JSON response
+                    obj = r.json()
+                    if obj.get("type") == "answer" and obj.get("text"):
+                        answer_text = obj["text"]
+                        placeholder.markdown(answer_text)
 
         except Exception as e:
             answer_text = f"Error: {e}"

@@ -1,0 +1,11 @@
+# secrets
+backend/.env
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# streamlit
+.streamlit/
